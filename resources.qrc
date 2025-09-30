@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>BlackDragon.png</file>
+        <file>BlueDragon.png</file>
+        <file>GreenDragon.png</file>
+        <file>Hero.png</file>
+    </qresource>
+</RCC>

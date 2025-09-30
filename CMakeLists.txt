@@ -1,77 +1,57 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.5)
 
-project(Hero_and_dragons VERSION 0.1 LANGUAGES CXX)
-
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
+project(Hero_and_Dragons LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+# Enable Qt code generation
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
 
-set(PROJECT_SOURCES
+# ---- Find Qt ----
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+# ---- Sources ----
+set(SOURCES
         main.cpp
         mainwindow.cpp
+        game.cpp
+        hero.cpp
+        dragon.cpp
+        enemy.cpp
+        specificdragons.cpp
+        Attacker.cpp
+)
+
+set(HEADERS
         mainwindow.h
+        game.h
+        hero.h
+        dragon.h
+        enemy.h
+        specificdragons.h
+        Attacker.h
+)
+
+set(UIS
         mainwindow.ui
 )
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_add_executable(Hero_and_dragons
-        MANUAL_FINALIZATION
-        ${PROJECT_SOURCES}
-        Attacker.h
-        Attacker.cpp
-        enemy.h enemy.cpp
-        hero.h hero.cpp
-        dragon.h dragon.cpp
-        specificdragons.h specificdragons.cpp
-        game.h game.cpp
-    )
-# Define target properties for Android with Qt 6 as:
-#    set_property(TARGET Hero_and_dragons APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-#                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
-# For more information, see https://doc.qt.io/qt-6/qt-add-executable.html#target-creation
-else()
-    if(ANDROID)
-        add_library(Hero_and_dragons SHARED
-            ${PROJECT_SOURCES}
-        )
-# Define properties for Android with Qt 5 after find_package() calls as:
-#    set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
-    else()
-        add_executable(Hero_and_dragons
-            ${PROJECT_SOURCES}
-        )
-    endif()
-endif()
-
-target_link_libraries(Hero_and_dragons PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
-if(${QT_VERSION} VERSION_LESS 6.1.0)
-  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.Hero_and_dragons)
-endif()
-set_target_properties(Hero_and_dragons PROPERTIES
-    ${BUNDLE_ID_OPTION}
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
+set(RESOURCES
+        resources.qrc
+        mainwindow.h
 )
 
-include(GNUInstallDirs)
-install(TARGETS Hero_and_dragons
-    BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+# ---- Target ----
+add_executable(${PROJECT_NAME}
+        ${SOURCES}
+        ${HEADERS}
+        ${UIS}
+        ${RESOURCES}
 )
 
-if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(Hero_and_dragons)
-endif()
+target_link_libraries(${PROJECT_NAME}
+        PRIVATE Qt6::Widgets
+)
